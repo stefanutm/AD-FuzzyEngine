@@ -1,7 +1,3 @@
-"""
-Configurație centralizată pentru sistemul AD-Fuzzy-SOAR.
-Poate fi suprascrisă prin variabile de mediu sau prin fișierul config.yaml.
-"""
 
 import os
 from dataclasses import dataclass, field
@@ -14,7 +10,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 @dataclass
 class WazuhConfig:
-    """Configurație pentru conectarea la Wazuh Manager API și Wazuh Indexer."""
     manager_url: str = field(
         default_factory=lambda: os.getenv("WAZUH_MANAGER_URL", "https://127.0.0.1:55000")
     )
@@ -45,7 +40,6 @@ class WazuhConfig:
 
 @dataclass
 class DiscordConfig:
-    """Configurație pentru notificări prin Discord Webhook."""
     webhook_url: str = field(
         default_factory=lambda: os.getenv("DISCORD_WEBHOOK_URL", "")
     )
@@ -59,7 +53,6 @@ class DiscordConfig:
 
 @dataclass
 class ResponseConfig:
-    """Configurație pentru orchestrarea răspunsului la incidente (Ansible, PS1, SH, Wazuh)."""
     dry_run: bool = field(
         default_factory=lambda: os.getenv("FUZZY_SOAR_DRY_RUN", "true").lower() == "true"
     )
@@ -82,20 +75,17 @@ class ResponseConfig:
 
 @dataclass
 class SystemConfig:
-    """Obiectul principal de configurare al sistemului AD-Fuzzy-SOAR."""
     domain_name: str = "CORP.CYBERLAB.LOCAL"
     wazuh: WazuhConfig = field(default_factory=WazuhConfig)
     discord: DiscordConfig = field(default_factory=DiscordConfig)
     response: ResponseConfig = field(default_factory=ResponseConfig)
 
     def ensure_directories(self) -> None:
-        """Creează directoarele de ieșire pentru rapoarte și grafice."""
         self.response.reports_dir.mkdir(parents=True, exist_ok=True)
         self.response.plots_dir.mkdir(parents=True, exist_ok=True)
 
     @classmethod
     def from_yaml(cls, yaml_path: Path) -> "SystemConfig":
-        """Încarcă configurația dintr-un fișier YAML, dacă există."""
         cfg = cls()
         if not yaml_path.exists():
             return cfg

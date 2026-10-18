@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""
-AD-Fuzzy-SOAR — Scriptul Central de Rulare a Planului Experimental (ZTS / Licență)
-Execută automat:
-  1. Generarea setului sintetic documentat (500 înregistrări: calibrare, validare, test)
-  2. Evaluarea comparativă a motorului Fuzzy Mamdani vs. Modelul de Referință (Baseline)
-  3. Aplicarea măsurilor de siguranță prin Response Policy Engine
-  4. Calculul metricilor academice (Precision, Recall, FPR, F1, Accuracy, Latență)
-  5. Popularea Registrului de Rezultate (Tabelul din Secțiunea 10)
-  6. Validarea criteriilor de acceptare (Secțiunea 11)
-  7. Generarea celor 5 grafice științifice de înaltă rezoluție (300 DPI).
-"""
 
 import json
 from pathlib import Path

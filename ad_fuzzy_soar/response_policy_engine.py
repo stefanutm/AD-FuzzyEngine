@@ -1,15 +1,3 @@
-"""
-Response Policy Engine & Safety Controls (Secțiunea 8 din Planul Experimental)
-Separă evaluarea riscului de execuția efectivă a răspunsului.
-Implementează protecțiile obligatorii:
-  1. Modul implicit de simulare (Dry-Run = True)
-  2. Aprobare umană necesară pentru acțiuni de contenție
-  3. Allowlist pentru conturi și sisteme critice (Domain Controllers, krbtgt, conturi de urgență)
-  4. Acțiuni reversibile cu procedură documentată de rollback
-  5. Jurnalizare completă de audit
-  6. Limitarea repetării acțiunilor (cooldown / de-duplicare)
-  7. Mecanism fail-safe (lipsa datelor sau erorile blochează acțiunile distructive).
-"""
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -34,7 +22,6 @@ CRITICAL_ACCOUNTS_ALLOWLIST: Set[str] = {
 
 @dataclass
 class PolicyDecision:
-    """Rezultatul evaluării de politică de securitate."""
     allowed: bool
     mode: str  # "SIMULATION" sau "ENFORCED"
     requires_human_approval: bool
@@ -48,9 +35,6 @@ class PolicyDecision:
 
 
 class ResponsePolicyEngine:
-    """
-    Motor de politici de răspuns cu măsuri stricte de siguranță operațională.
-    """
 
     def __init__(
         self,

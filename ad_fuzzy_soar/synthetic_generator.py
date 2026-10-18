@@ -1,13 +1,3 @@
-"""
-Generatorul de Date Sintetice pentru Planul Experimental (ZTS / Licență)
-Conform Secțiunii 5:
-  - 500 înregistrări totale
-  - 200 calibrare
-  - 100 validare
-  - 200 test
-  - Scenarii: N01, N02, S01, S02, S03, S04, C01, plus cazuri cu date incomplete
-  - Format export: JSON și CSV documentat.
-"""
 
 from datetime import datetime, timezone, timedelta
 import json
@@ -99,9 +89,6 @@ SCENARIO_PROFILES: Dict[str, Dict[str, Any]] = {
 
 
 class SyntheticDatasetGenerator:
-    """
-    Generează setul de date sintetic structurat pentru validarea experimentală a sistemului fuzzy.
-    """
 
     def __init__(self, seed: int = 42) -> None:
         self.rng = np.random.default_rng(seed)
@@ -182,16 +169,6 @@ class SyntheticDatasetGenerator:
         count: int,
         missing_rate: float = 0.05
     ) -> List[Dict[str, Any]]:
-        """
-        Generează o partiție cu o distribuție echilibrată a scenariilor:
-        - N01: 25% (normal)
-        - N02: 15% (admin legitim)
-        - S01: 15% (spike auth)
-        - S02: 15% (acces neobisnuit)
-        - S03: 15% (severitate mare)
-        - S04: 10% (corelare multipla)
-        - C01: 5%  (caz ambiguu)
-        """
         scenario_keys = ["N01", "N02", "S01", "S02", "S03", "S04", "C01"]
         probabilities = [0.25, 0.15, 0.15, 0.15, 0.15, 0.10, 0.05]
 
@@ -209,7 +186,6 @@ class SyntheticDatasetGenerator:
         valid_count: int = 100,
         test_count: int = 200
     ) -> Dict[str, List[Dict[str, Any]]]:
-        """Generează întregul set de 500 de înregistrări separat pe partiții."""
         calib = self.generate_partition("calibration", calib_count, missing_rate=0.03)
         valid = self.generate_partition("validation", valid_count, missing_rate=0.04)
         test = self.generate_partition("test", test_count, missing_rate=0.05)
@@ -221,7 +197,6 @@ class SyntheticDatasetGenerator:
         }
 
     def save_dataset_files(self, output_dir: Path) -> Dict[str, Path]:
-        """Salvează fișierele JSON și CSV pentru fiecare partiție și fișierul combinat."""
         output_dir.mkdir(parents=True, exist_ok=True)
         ds = self.generate_full_dataset(calib_count=200, valid_count=100, test_count=200)
 

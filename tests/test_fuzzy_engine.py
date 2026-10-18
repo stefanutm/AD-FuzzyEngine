@@ -1,7 +1,3 @@
-"""
-Suite de teste unitare pentru validarea matematică a motorului de inferență fuzzy Mamdani
-(AD-Fuzzy-SOAR) și a orchestratorului de răspuns la incidente.
-"""
 
 import unittest
 from ad_fuzzy_soar.config import SystemConfig

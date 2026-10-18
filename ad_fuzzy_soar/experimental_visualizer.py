@@ -1,12 +1,3 @@
-"""
-Modulul de Vizualizare Academică pentru Planul Experimental (ZTS / Licență)
-Generează grafice de publicație (300 DPI):
-  1. fuzzy_fasl_membership_functions.png (Funcțiile de apartenență F, A, S, L și R)
-  2. fuzzy_fasl_3d_surfaces.png (Suprafețe 3D de control Mamdani)
-  3. experiment_confusion_matrices.png (Matrice de confuzie comparativă: Fuzzy vs. Baseline)
-  4. experiment_metric_comparison.png (Comparație metrici academice)
-  5. risk_score_distribution.png (Distribuția scorurilor pe clase de referință).
-"""
 
 from pathlib import Path
 from typing import Dict, Any, List
@@ -21,7 +12,6 @@ from .experimental_engine import ExperimentalFuzzyEngine
 
 
 class ExperimentalVisualizer:
-    """Generează diagrame de înaltă rezoluție pentru secțiunea experimentală a lucrării."""
 
     def __init__(self, engine: ExperimentalFuzzyEngine, output_dir: Path) -> None:
         self.engine = engine
@@ -29,7 +19,6 @@ class ExperimentalVisualizer:
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
     def plot_membership_functions(self) -> Path:
-        """Panou cu funcțiile de apartenență pentru cele 4 intrări și ieșirea de risc."""
         fig, axes = plt.subplots(3, 2, figsize=(14, 11), dpi=200)
         fig.suptitle(
             "Funcțiile de Apartenență Fuzzy Mamdani (Modelul Experimental F, A, S, L → R)",
@@ -82,7 +71,6 @@ class ExperimentalVisualizer:
         return out_path
 
     def plot_3d_surfaces(self) -> Path:
-        """Generează două suprafețe de control 3D: (F x A -> R) și (S x L -> R)."""
         grid_pts = 24
         vals = np.linspace(0, 100, grid_pts)
         X, Y = np.meshgrid(vals, vals)
@@ -138,7 +126,6 @@ class ExperimentalVisualizer:
         return out_path
 
     def plot_confusion_matrices(self, fuzzy_metrics: Dict[str, Any], baseline_metrics: Dict[str, Any]) -> Path:
-        """Generează matricile de confuzie comparate una lângă alta."""
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.8), dpi=200)
 
         def draw_cm(ax, tp, fp, tn, fn, title, subtitle):
@@ -184,7 +171,6 @@ class ExperimentalVisualizer:
         return out_path
 
     def plot_metric_comparison(self, fuzzy_metrics: Dict[str, Any], baseline_metrics: Dict[str, Any]) -> Path:
-        """Grafic de bare comparativ pentru indicatorii de performanță academică."""
         metric_names = ["Precision", "Recall", "Specificity (1-FPR)", "F1-Score", "Accuracy"]
         fuzzy_vals = [
             fuzzy_metrics["precision"], fuzzy_metrics["recall"], fuzzy_metrics["specificity"],
@@ -228,7 +214,6 @@ class ExperimentalVisualizer:
         return out_path
 
     def plot_risk_score_distribution(self, test_df: pd.DataFrame) -> Path:
-        """Distribuția scorului de risc pe cele trei etichete de referință (Normal, Ambiguu, Suspect)."""
         fig, ax = plt.subplots(figsize=(9, 5), dpi=200)
 
         classes = ["normal", "ambiguous", "suspicious"]
@@ -261,7 +246,6 @@ class ExperimentalVisualizer:
         baseline_metrics: Dict[str, Any],
         test_df: pd.DataFrame
     ) -> List[Path]:
-        """Generează toate cele 5 grafice experimentale."""
         return [
             self.plot_membership_functions(),
             self.plot_3d_surfaces(),

@@ -1,20 +1,3 @@
-"""
-Motorul Experimental de Inferență Fuzzy Mamdani (F, A, S, L -> R)
-pentru Lucrarea Științifică (Zilele Tehnicii Studențești / Licență).
-
-Implementează arhitectura experimentală definită în metodologia de cercetare:
-  - F: frecvența autentificărilor [0, 100]
-  - A: abaterea comportamentală față de profilul de referință [0, 100]
-  - S: severitatea indicatorilor de securitate asociați [0, 100]
-  - L: amploarea accesului (numărul și diversitatea sistemelor accesate) [0, 100]
-  - R: scorul de risc rezultat [0, 100], defuzzificat prin Centrul de Greutate (Centroid).
-
-Praguri de decizie:
-  - 0–34   : Scăzut   (Înregistrare și monitorizare)
-  - 35–69  : Mediu    (Alertă și analiză suplimentară)
-  - 70–84  : Ridicat  (Alertă prioritară și recomandare de răspuns)
-  - 85–100 : Critic   (Escaladare imediată și analizarea unei acțiuni de contenție)
-"""
 
 from dataclasses import dataclass, field
 import time
@@ -26,7 +9,6 @@ from skfuzzy import control as ctrl
 
 @dataclass
 class ExperimentalEvaluationResult:
-    """Rezultatul evaluării pentru un eveniment din planul experimental."""
     scenario_id: str
     source: str
     ground_truth: str
@@ -44,10 +26,6 @@ class ExperimentalEvaluationResult:
 
 
 class ExperimentalFuzzyEngine:
-    """
-    Motor Mamdani standardizat conform specificației lucrării de la Zilele Tehnicii Studențești.
-    Utilizează scikit-fuzzy pentru inferență și defuzzificare.
-    """
 
     def __init__(self, defuzzify_method: str = "centroid") -> None:
         self.defuzzify_method = defuzzify_method
@@ -189,7 +167,6 @@ class ExperimentalFuzzyEngine:
 
     @staticmethod
     def classify_risk_score(score: float) -> Tuple[str, str]:
-        """Clasifica scorul numeric in nivelul si decizia corespunzatoare din planul experimental."""
         if score >= 85.0:
             return "Critic", "Escaladare imediata si analizarea unei actiuni de contentie"
         if score >= 70.0:
@@ -206,7 +183,6 @@ class ExperimentalFuzzyEngine:
         return res
 
     def _compare_defuzzification(self, f: float, a: float, s: float, l: float) -> Dict[str, float]:
-        """Calculeaza comparativ scorul prin Centroid, Bisector, MOM, SOM, LOM."""
         methods = ["centroid", "bisector", "mom", "som", "lom"]
         results: Dict[str, float] = {}
 
@@ -238,12 +214,6 @@ class ExperimentalFuzzyEngine:
         ground_truth: str = "unknown",
         notes: str = ""
     ) -> ExperimentalEvaluationResult:
-        """
-        Evalueaza o inregistrare experimentala.
-        Include protectie fail-safe pentru date lipsa / incomplete:
-        daca un indicator lipseste, foloseste o valoare neutra de baza (baseline sigur)
-        si marcheaza is_missing_data=True.
-        """
         t0 = time.perf_counter()
         is_missing = False
 

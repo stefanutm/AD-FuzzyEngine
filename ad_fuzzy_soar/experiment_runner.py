@@ -1,20 +1,3 @@
-"""
-Modulul de Rulare Experimentală și Evaluare Comparativă (Secțiunea 9 & 10)
-Evaluează setul de date de test (200 înregistrări) comparativ între:
-  1. Motorul Fuzzy Mamdani (F, A, S, L -> R)
-  2. Modelul de Referință Bazat pe Reguli Deterministe (Rule-Based Baseline)
-
-Calculează metricile academice standard:
-  - True Positives (TP), False Positives (FP), True Negatives (TN), False Negatives (FN)
-  - Precision = TP / (TP + FP)
-  - Recall = TP / (TP + FN)
-  - False Positive Rate (FPR) = FP / (FP + TN)
-  - Specificity = TN / (TN + FP)
-  - F1-Score = 2 * (Precision * Recall) / (Precision + Recall)
-  - Accuracy = (TP + TN) / (TP + TN + FP + FN)
-  - Latența medie de inferență (ms)
-  - Verificarea criteriilor de succes (Secțiunea 11).
-"""
 
 from dataclasses import dataclass, field
 import json
@@ -30,7 +13,6 @@ from .response_policy_engine import ResponsePolicyEngine, PolicyDecision
 
 @dataclass
 class ConfusionMetrics:
-    """Metrici clasice de clasificare binară."""
     tp: int = 0
     fp: int = 0
     tn: int = 0
@@ -66,9 +48,6 @@ class ConfusionMetrics:
 
 
 class ExperimentRunner:
-    """
-    Orchestrează execuția experimentală completă și analiza cantitativă.
-    """
 
     def __init__(
         self,
@@ -83,9 +62,6 @@ class ExperimentRunner:
     def run_evaluation_on_dataset(
         self, records: List[Dict[str, Any]]
     ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
-        """
-        Rulează evaluarea comparativă pe o listă de înregistrări (ex. test_200).
-        """
         results_rows: List[Dict[str, Any]] = []
 
         # Vectori de clasificare pentru Fuzzy Mamdani (prag alertă: R >= 35, prag contenție: R >= 70)
@@ -250,11 +226,6 @@ class ExperimentRunner:
         return results_rows, experiment_summary
 
     def build_results_register_df(self, detailed_rows: List[Dict[str, Any]]) -> pd.DataFrame:
-        """
-        Construiește Registrul de Rezultate centralizat conform tabelului din Secțiunea 10.
-        Selectează cazuri reprezentative pentru fiecare scenariu N01, N02, S01, S02, S03, S04, C01
-        și adaugă intrarea rezervată W01 (pentru validarea viitoare din Wazuh real).
-        """
         df_all = pd.DataFrame(detailed_rows)
         register_rows: List[Dict[str, Any]] = []
 

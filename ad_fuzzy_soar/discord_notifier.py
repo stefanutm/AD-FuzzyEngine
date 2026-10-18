@@ -1,9 +1,3 @@
-"""
-Modul de alertare în timp real pe Discord prin HTTP Webhook (`requests`).
-Generează mesaje Rich Embed colorate în funcție de nivelul de risc fuzzy (LOW/MEDIUM/HIGH/CRITICAL),
-incluzând scorurile Mamdani pe straturi, clasificarea MITRE ATT&CK, entitatea Active Directory / Linux
-și comanda de răspuns transmisă către Wazuh / Ansible.
-"""
 
 from datetime import datetime, timezone
 import json
@@ -23,7 +17,6 @@ RISK_COLOR_MAP = {
 
 
 class DiscordWebhookNotifier:
-    """Client bazat pe `requests` pentru trimiterea alertelor SOAR pe Discord."""
 
     def __init__(self, config: DiscordConfig) -> None:
         self.config = config
@@ -34,7 +27,6 @@ class DiscordWebhookNotifier:
         fuzzy_result: FuzzyEvaluationResult,
         remediation_plan: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """Construiește payload-ul JSON Discord Webhook cu Rich Embed."""
         color = RISK_COLOR_MAP.get(fuzzy_result.risk_level, 0x95A5A6)
         os_badge = "🪟 Windows AD" if incident_meta.get("os_type") == "windows" else "🐧 Linux AD Node"
 
@@ -123,10 +115,6 @@ class DiscordWebhookNotifier:
         fuzzy_result: FuzzyEvaluationResult,
         remediation_plan: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """
-        Trimite alerta pe Discord dacă scorul global depășește pragul configurat (`min_risk_score_to_alert`).
-        Salvează întotdeauna payload-ul generat în `reports/discord_alerts_payloads.jsonl` pentru audit.
-        """
         if fuzzy_result.global_cyber_risk_score < self.config.min_risk_score_to_alert:
             return {
                 "sent": False,

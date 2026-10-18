@@ -1,12 +1,3 @@
-"""
-Modelul de Referință Bazat pe Reguli Deterministe (Rule-Based Baseline)
-pentru Compararea Experimentală conform Secțiunii 9.
-
-Modelează comportamentul unui SIEM clasic cu praguri fixe și logică booleană:
-  - Dacă un eveniment depășește pragurile rigide, declanșează alertă
-  - Nu dispune de tranziții line sau grade de apartenență
-  - Este utilizat drept benchmark împotriva căruia se compară performanța motorului Mamdani.
-"""
 
 from dataclasses import dataclass
 import time
@@ -16,7 +7,6 @@ import numpy as np
 
 @dataclass
 class BaselineEvaluationResult:
-    """Rezultatul clasificării deterministe pe bază de reguli rigide."""
     scenario_id: str
     ground_truth: str
     inputs: Dict[str, float]
@@ -28,9 +18,6 @@ class BaselineEvaluationResult:
 
 
 class RuleBasedBaselineClassifier:
-    """
-    Sistem de detecție convențional bazat pe praguri fixe (Hard-Threshold SIEM Rules).
-    """
 
     def __init__(
         self,

@@ -1,34 +1,3 @@
-"""
-Motorul Inteligent de Inferență Fuzzy Mamdani Multi-Strat (Hierarchical Mamdani FIS)
-pentru Evaluarea Riscului Cibernetic, Securitatea Datelor și Decizia de Răspuns la Incidente
-în Rețele Active Directory (Windows & Linux Domain-Joined Systems).
-
-Arhitectura Multi-Strat:
-1. Sub-sistemul 1 (Identity & Authentication Risk FIS):
-   - Intrări:
-     * failed_logons [0..100] (EventID 4625, 4771, 4776, Linux pam_sss/sshd failures)
-     * kerberos_anomaly [0..100] (EventID 4768, 4769 RC4 0x17 Kerberoasting, 4624 NTLM PtH)
-     * privilege_level [0..10] (Standard User -> Service Account -> Local Admin -> Tier-0 / Domain Admin)
-   - Ieșire:
-     * identity_risk [0..100]
-
-2. Sub-sistemul 2 (Data Security & Lateral Movement Risk FIS):
-   - Intrări:
-     * sensitive_data_access [0..100] (EventID 5140/5145 SYSVOL/Financiar, 4663, 4662 DCSync GUIDs)
-     * lateral_process_anomaly [0..100] (EventID 4688/Sysmon 1 Mimikatz/Rubeus/PsExec, 7045, Linux krb5cc dump)
-     * context_anomaly [0..10] (Oră în afara programului, IP sursă extern/nou, GPO 5136 modificare)
-   - Ieșire:
-     * data_security_risk [0..100]
-
-3. Sub-sistemul 3 (Master Cyber Risk & Incident Response Decision FIS):
-   - Intrări:
-     * identity_risk [0..100] (din Sub-sistemul 1)
-     * data_security_risk [0..100] (din Sub-sistemul 2)
-     * asset_criticality [0..10] (Workstation -> Linux/Windows Member Server -> Tier-0 Domain Controller)
-   - Ieșiri:
-     * global_cyber_risk [0..100]
-     * response_urgency [0..100]
-"""
 
 from dataclasses import dataclass, field
 from typing import Dict, List, Any, Tuple
@@ -39,7 +8,6 @@ from skfuzzy import control as ctrl
 
 @dataclass
 class FuzzyEvaluationResult:
-    """Rezultatul complet al inferenței fuzzy multi-strat pentru un eveniment/incident AD."""
     # Intrări brute
     inputs: Dict[str, float]
     # Scoruri intermediare și finale defuzzificate (Centroid)
@@ -60,9 +28,6 @@ class FuzzyEvaluationResult:
 
 
 class ActiveDirectoryFuzzyEngine:
-    """
-    Sistemul ierarhic Mamdani de inferență fuzzy construit cu scikit-fuzzy (skfuzzy).
-    """
 
     def __init__(self, defuzzify_method: str = "centroid") -> None:
         self.defuzzify_method = defuzzify_method
@@ -373,7 +338,6 @@ class ActiveDirectoryFuzzyEngine:
     # =========================================================================
     @staticmethod
     def _compute_var_memberships(antecedent: ctrl.Antecedent, val: float) -> Dict[str, float]:
-        """Calculează gradul de apartenență mu(x) în fiecare mulțime fuzzy a variabilei."""
         result: Dict[str, float] = {}
         for term_name, term_obj in antecedent.terms.items():
             mu = float(fuzz.interp_membership(antecedent.universe, term_obj.mf, val))
@@ -382,9 +346,6 @@ class ActiveDirectoryFuzzyEngine:
 
     @staticmethod
     def _classify_risk_and_response(global_risk: float, urgency: float) -> Tuple[str, str, int]:
-        """
-        Determină categoria de risc, nivelul de răspuns SOAR și nivelul de alertă Wazuh (3..15).
-        """
         if global_risk >= 78.0 or urgency >= 80.0:
             return "CRITICAL", "EMERGENCY_DOMAIN_LOCKDOWN", 15
         if global_risk >= 55.0 or urgency >= 58.0:
@@ -396,10 +357,6 @@ class ActiveDirectoryFuzzyEngine:
     def _compare_defuzzification_methods(
         self, id_risk: float, data_risk: float, asset_crit: float
     ) -> Dict[str, float]:
-        """
-        Calculează ieșirea globală prin cele 5 metode clasice de defuzzificare Mamdani
-        (util pentru validarea științifică și lucrarea de licență).
-        """
         methods = ["centroid", "bisector", "mom", "som", "lom"]
         results: Dict[str, float] = {}
 
@@ -454,10 +411,6 @@ class ActiveDirectoryFuzzyEngine:
         context_anomaly: float,
         asset_criticality: float,
     ) -> FuzzyEvaluationResult:
-        """
-        Evaluează un vector de parametri de securitate Active Directory / Linux
-        prin toate cele 3 straturi ale sistemului de inferență fuzzy Mamdani.
-        """
         # Clamparea valorilor în universurile de discurs
         fl = float(np.clip(failed_logons, 0.0, 100.0))
         ka = float(np.clip(kerberos_anomaly, 0.0, 100.0))

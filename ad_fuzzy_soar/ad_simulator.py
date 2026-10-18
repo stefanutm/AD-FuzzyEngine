@@ -1,10 +1,3 @@
-"""
-Simulator de Telemetrie și Atacuri Active Directory (Windows & Linux Domain-Joined Nodes)
-bazat pe pandas și numpy.
-
-Generează atât scenarii deterministe de referință (pentru validare și demonstrație în lucrarea de licență),
-cât și loturi sintetice stocastice de evenimente Windows EventLog / Sysmon / Linux SSSD.
-"""
 
 from datetime import datetime, timezone, timedelta
 from typing import List, Dict, Any
@@ -161,18 +154,11 @@ REFERENCE_SCENARIOS: List[Dict[str, Any]] = [
 
 
 class ActiveDirectoryAttackSimulator:
-    """
-    Generator de evenimente și scenarii de securitate Active Directory (Windows + Linux)
-    folosind pandas DataFrame pentru procesare analitică și evaluare în lot (batch).
-    """
 
     def __init__(self, seed: int = 42) -> None:
         self.rng = np.random.default_rng(seed)
 
     def get_reference_scenarios_df(self) -> pd.DataFrame:
-        """
-        Returnează un pandas DataFrame cu cele 8 scenarii de referință Active Directory & Linux.
-        """
         now = datetime.now(timezone.utc)
         rows = []
         for idx, sc in enumerate(REFERENCE_SCENARIOS):
@@ -182,10 +168,6 @@ class ActiveDirectoryAttackSimulator:
         return pd.DataFrame(rows)
 
     def generate_synthetic_stream_df(self, count: int = 25) -> pd.DataFrame:
-        """
-        Generează un flux sintetic de `count` evenimente cu variații stocastice realiste
-        pe baza arhetipurilor de atac Active Directory.
-        """
         now = datetime.now(timezone.utc)
         rows = []
         for i in range(count):

@@ -1,11 +1,3 @@
-"""
-Orchestratorul de Răspuns la Incidente (SOAR) bazat pe Inferența Fuzzy Mamdani.
-Coordonează:
-1. Raportarea decizională către SIEM-ul Wazuh (care ia decizia de Active Response prin regulile sale).
-2. Alertarea în timp real pe Discord prin Webhook.
-3. Generarea și execuția (Dry-Run sau Activă) a Playbook-ului Ansible (`ad_incident_response.yml`).
-4. Apelarea scripturilor native PowerShell (`ad_response.ps1` pentru Windows AD) și Bash (`linux_ad_response.sh` pentru Linux).
-"""
 
 import json
 import subprocess
@@ -18,7 +10,6 @@ from .discord_notifier import DiscordWebhookNotifier
 
 
 class IncidentResponseOrchestrator:
-    """Orchestrează răspunsul automatizat la incidente în rețele Active Directory (Windows + Linux)."""
 
     def __init__(self, config: SystemConfig) -> None:
         self.config = config
@@ -30,10 +21,6 @@ class IncidentResponseOrchestrator:
         incident_meta: Dict[str, Any],
         fuzzy_result: FuzzyEvaluationResult,
     ) -> Dict[str, Any]:
-        """
-        Construiește comenzile exacte Ansible, PowerShell (.ps1) și Bash (.sh)
-        în funcție de rezultatul defuzzificat al motorului fuzzy.
-        """
         os_type = str(incident_meta.get("os_type", "windows")).lower()
         host = str(incident_meta.get("target_host", "UNKNOWN-HOST"))
         user = str(incident_meta.get("target_user", "unknown_user"))
@@ -107,10 +94,6 @@ class IncidentResponseOrchestrator:
         }
 
     def execute_local_script_if_enabled(self, remediation_plan: Dict[str, Any]) -> Dict[str, Any]:
-        """
-        Rulează scriptul `.sh` în mod Dry-Run (sau activ) pentru demonstrarea execuției locale
-        și verificarea sintaxei de răspuns la incidente.
-        """
         tier = remediation_plan.get("response_tier", "MONITOR_LOG")
         if tier == "MONITOR_LOG":
             return {"executed": False, "mode": "skipped_monitor_only", "output": ""}
@@ -151,13 +134,6 @@ class IncidentResponseOrchestrator:
         incident_meta: Dict[str, Any],
         fuzzy_result: FuzzyEvaluationResult,
     ) -> Dict[str, Any]:
-        """
-        Fluxul complet SOAR pentru un eveniment evaluat de motorul fuzzy:
-        1. Construiește planul de remediere (Ansible + PS1 + SH).
-        2. Raportează evaluarea completă către SIEM-ul Wazuh (care deține autoritatea decizională).
-        3. Trimite alerta pe Discord (pentru risc >= prag).
-        4. Rulează validarea scriptului de răspuns (Dry-Run implicit).
-        """
         plan = self.build_remediation_plan(incident_meta, fuzzy_result)
         wazuh_report = self.wazuh.report_fuzzy_decision_to_wazuh(incident_meta, fuzzy_result, plan)
         discord_report = self.discord.send_alert(incident_meta, fuzzy_result, plan)

@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""
-AD-Fuzzy-SOAR — Punctul principal de intrare CLI & Daemon.
-Sistem Inteligent de Inferență Fuzzy Mamdani Multi-Strat pentru Evaluarea Riscului,
-Securitatea Datelor și Răspuns Automatizat la Incidente în Rețele Active Directory (Windows & Linux).
-"""
 
 import argparse
 import json
@@ -24,10 +19,6 @@ def evaluate_dataframe_batch(
     engine: ActiveDirectoryFuzzyEngine,
     orchestrator: IncidentResponseOrchestrator,
 ) -> pd.DataFrame:
-    """
-    Evaluează fiecare rând dintr-un pandas DataFrame prin motorul de inferență fuzzy Mamdani
-    și declanșează fluxul SOAR (Wazuh SIEM + Discord + Ansible/PS1/SH).
-    """
     enriched_rows: List[Dict[str, Any]] = []
 
     for _, row in df.iterrows():
@@ -67,7 +58,6 @@ def evaluate_dataframe_batch(
 
 
 def print_evaluation_summary(evaluated_df: pd.DataFrame) -> None:
-    """Afișează în consolă un raport tabelar clar și detaliile SOAR pentru fiecare scenariu."""
     print("\n" + "=" * 118)
     print("  RAPORT DE EVALUARE FUZZY MAMDANI MULTI-STRAT — SECURITATE ACTIVE DIRECTORY & RĂSPUNS LA INCIDENTE (SOAR)")
     print("=" * 118)

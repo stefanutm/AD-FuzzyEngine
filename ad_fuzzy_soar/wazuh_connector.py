@@ -1,11 +1,3 @@
-"""
-Conector bidirecțional HTTP API (requests) pentru SIEM-ul Wazuh (v4.8+):
-1. Colectează și corelează alerte Active Directory (Windows EventChannel / Sysmon) și Linux (SSSD/PAM/Auditd)
-   din Wazuh Indexer / Wazuh Manager API, transformându-le în vectori pandas.DataFrame pentru motorul Fuzzy.
-2. Raportează înapoi către Wazuh SIEM rezultatul evaluării Fuzzy (scoruri Mamdani, grad de urgență,
-   clasificare MITRE ATT&CK și parametri de remediere), permițând SIEM-ului Wazuh să ia decizia finală
-   de Active Response.
-"""
 
 from datetime import datetime, timezone
 import json
@@ -22,7 +14,6 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 class WazuhSIEMConnector:
-    """Client HTTP bazat pe `requests` pentru interacțiunea bidirecțională cu Wazuh SIEM."""
 
     def __init__(self, config: WazuhConfig) -> None:
         self.config = config
@@ -31,9 +22,6 @@ class WazuhSIEMConnector:
         self.session.verify = self.config.verify_ssl
 
     def authenticate_manager_api(self) -> Optional[str]:
-        """
-        Obține token-ul JWT de la Wazuh Manager API (`POST /security/user/authenticate`).
-        """
         auth_url = f"{self.config.manager_url.rstrip('/')}/security/user/authenticate"
         try:
             resp = self.session.post(
@@ -50,11 +38,6 @@ class WazuhSIEMConnector:
             return None
 
     def fetch_active_directory_alerts_df(self, lookback_minutes: int = 30, max_alerts: int = 200) -> pd.DataFrame:
-        """
-        Interoghează Wazuh Indexer (`POST /wazuh-alerts-*/_search`) prin `requests` pentru a extrage
-        alertele Windows Active Directory și Linux Domain din ultimele `lookback_minutes` minute,
-        agregându-le cu `pandas` în vectori de intrare pentru motorul Fuzzy.
-        """
         search_url = f"{self.config.indexer_url.rstrip('/')}/wazuh-alerts-*/_search"
         query_body = {
             "size": max_alerts,
@@ -101,10 +84,6 @@ class WazuhSIEMConnector:
 
     @staticmethod
     def transform_raw_wazuh_hits_to_df(alerts: List[Dict[str, Any]]) -> pd.DataFrame:
-        """
-        Transformă și corelează o listă de alerte brute Wazuh JSON într-un `pandas.DataFrame`
-        gata de intrare în `ActiveDirectoryFuzzyEngine`.
-        """
         if not alerts:
             return pd.DataFrame()
 
@@ -173,11 +152,6 @@ class WazuhSIEMConnector:
         fuzzy_result: FuzzyEvaluationResult,
         remediation_plan: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """
-        Trimite rezultatul inferenței fuzzy înapoi către SIEM-ul Wazuh prin HTTP API (`POST /events`)
-        și îl scrie simultan în fișierul local JSONL de integrare Wazuh, astfel încât Wazuh
-        să ia decizia finală de declanșare a Active Response conform regulilor sale XML.
-        """
         wazuh_event_payload = {
             "integration": "ad_fuzzy_soar",
             "timestamp": datetime.now(timezone.utc).isoformat(),

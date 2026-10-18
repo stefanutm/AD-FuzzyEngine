@@ -1,10 +1,3 @@
-"""
-Modul de vizualizare științifică pentru sistemul AD-Fuzzy-SOAR:
-Generează și salvează grafice de înaltă rezoluție (300 DPI) cu:
-1. Funcțiile de apartenență fuzzy (Membership Functions) ale variabilelor lingvistice.
-2. Suprafața 3D de control fuzzy Mamdani (Identity Risk x Data Risk -> Global Cyber Risk).
-3. Analiza comparativă a scenariilor de atac Active Directory & Linux (pandas).
-"""
 
 from pathlib import Path
 from typing import List
@@ -19,7 +12,6 @@ from .fuzzy_engine import ActiveDirectoryFuzzyEngine
 
 
 class FuzzySystemVisualizer:
-    """Generează diagrame și grafice explicative pentru motorul fuzzy Active Directory."""
 
     def __init__(self, engine: ActiveDirectoryFuzzyEngine, output_dir: Path) -> None:
         self.engine = engine
@@ -27,10 +19,6 @@ class FuzzySystemVisualizer:
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
     def plot_membership_functions(self) -> Path:
-        """
-        Salvează un panou 3x2 cu funcțiile de apartenență ale principalelor variabile
-        antecedente și consecvente din sistemul Mamdani.
-        """
         fig, axes = plt.subplots(3, 2, figsize=(15, 12), dpi=200)
         fig.suptitle(
             "Funcțiile de Apartenență Fuzzy Mamdani — Sistemul AD-Fuzzy-SOAR (Active Directory)",
@@ -65,10 +53,6 @@ class FuzzySystemVisualizer:
         return out_path
 
     def plot_3d_control_surface(self, asset_criticality_fixed: float = 8.5) -> Path:
-        """
-        Generează suprafața 3D de inferență Mamdani pentru Sub-sistemul 3 (Master):
-        Identity Risk (X) x Data Security Risk (Y) -> Global Cyber Risk (Z).
-        """
         grid_pts = 25
         x_vals = np.linspace(0, 100, grid_pts)
         y_vals = np.linspace(0, 100, grid_pts)
@@ -107,10 +91,6 @@ class FuzzySystemVisualizer:
         return out_path
 
     def plot_scenarios_evaluation(self, evaluated_df: pd.DataFrame) -> Path:
-        """
-        Generează un grafic de bare grupate comparând scorurile L1, L2, L3 și urgența SOAR
-        pentru toate scenariile evaluate în pandas DataFrame.
-        """
         fig, ax = plt.subplots(figsize=(14, 7), dpi=200)
         labels = [
             f"{row['event_id']}\n({row['target_host'].split('.')[0]})"
@@ -148,7 +128,6 @@ class FuzzySystemVisualizer:
         return out_path
 
     def generate_all_plots(self, evaluated_df: pd.DataFrame) -> List[Path]:
-        """Generează toate diagramele și returnează lista căilor salvate."""
         return [
             self.plot_membership_functions(),
             self.plot_3d_control_surface(),
