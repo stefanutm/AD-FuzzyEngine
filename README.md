@@ -9,6 +9,8 @@
 
 Traditional SIEM detection models rely heavily on rigid boolean thresholds (e.g., *"trigger alert if failed logons > 5 in 60s"*), which are either evaded by stealthy low-cadence adversaries or cause debilitating alert fatigue and false positives during planned maintenance. AD-Fuzzy-SOAR addresses this structural limitation by employing **Hierarchical Mamdani Fuzzy Inference Systems (FIS)** with Gaussian membership partitions and Centroid defuzzification to model behavioral uncertainty smoothly and contextually.
 
+Associated with: https://researchgate.net/publication/417228944_Sistem_inteligent_de_evaluare_a_riscului_cibernetic_si_securitatii_datelor_prin_logica_fuzzy_in_infrastructuri_Active_Directory?_tp=eyJjb250ZXh0Ijp7ImZpcnN0UGFnZSI6InByb2ZpbGUiLCJwYWdlIjoicHJvZmlsZSJ9fQ
+
 ---
 
 ## Key Features
